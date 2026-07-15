@@ -1,0 +1,108 @@
+Project: Socially Approved Carousel - Full Project Explanation
+
+Overview
+--------
+This project is a demo video carousel with a Node.js (Express) backend and a React (Vite) frontend. It demonstrates an arc-style carousel UI similar to driptrip.in where the centered slide auto-plays and side slides are paused. The backend provides simple JSON data and endpoints for likes, shares, and comments.
+
+Repository structure
+--------------------
+- backend/
+  - server.js            -> Express API server
+  - package.json         -> Backend npm scripts
+  - data/videos.json     -> Sample video "database" (editable JSON)
+  - generate-data.js     -> (present) helper to create sample data
+- frontend/
+  - index.html           -> Vite entry HTML
+  - package.json         -> Frontend scripts + deps (vite, react)
+  - style.css            -> Main styles used by React app
+  - src/
+    - main.jsx           -> React entry point
+    - App.jsx            -> Root React component
+    - Carousel.jsx       -> Arc carousel component (IntersectionObserver autoplay)
+    - api.js             -> Small API helper (VITE_API_BASE support)
+- README.md              -> Project run instructions (short)
+- PROJECT_FULL_EXPLAIN.txt -> (this file) full explanation
+
+Backend details
+---------------
+- Main server: `backend/server.js` (Express).
+- Endpoints:
+  - GET /videos            -> returns all videos from data/videos.json
+  - GET /videos/:id        -> returns single video
+  - POST /like             -> body: { videoId } toggles like for a client
+  - POST /share            -> body: { videoId, platform }
+  - POST /comment          -> body: { videoId, author, text }
+- Data store: `backend/data/videos.json` (simple JSON used by read/write helpers).
+- Production serving: the server will serve the frontend build (frontend/dist) if present. When `dist` exists, static files are served and SPA fallback returns index.html.
+
+Frontend details
+----------------
+- Built with Vite + React. Entry at `frontend/src/main.jsx`.
+- Core behavior in `frontend/src/Carousel.jsx`:
+  - Uses an IntersectionObserver attached to the carousel container to detect the centered slide.
+  - When a slide becomes the active center (threshold ~55%), its `<video>` element is played; others are paused.
+  - Per-slide transform calculations create a full arc effect by rotating and translating slides based on their distance from center.
+  - Active slide displays a right-side action bar and a bottom product/info card overlay.
+- Styling: `frontend/style.css` contains both legacy UI and the new arc carousel styles.
+- API: `frontend/src/api.js` fetches `GET /videos`. You can override the API URL with the environment variable `VITE_API_BASE` when starting the frontend.
+
+Run locally (development)
+-------------------------
+1) Start backend API
+   cd backend
+   npm install
+   npm start
+
+2) Start frontend dev server
+   cd frontend
+   npm install
+   npm run dev
+
+The frontend dev server (Vite) typically runs at `http://localhost:5173` and will request video data from `https://socially-approved-carousel12.onrender.com/videos`. If you need the frontend to call a different backend URL in dev, set `VITE_API_BASE` in an `.env` file or in the command environment.
+
+Build & serve production (single process)
+----------------------------------------
+1) Build frontend
+   cd frontend
+   npm run build
+
+2) Start backend which serves the built frontend
+   cd ../backend
+   npm install
+   NODE_ENV=production npm start
+
+Server will detect `../frontend/dist` and serve it. This creates a single deployable Node app.
+
+Environment / config
+--------------------
+- `VITE_API_BASE` (optional): Frontend build/dev uses this to set the API base URL. Example: `VITE_API_BASE=https://api.example.com`.
+- Backend uses default port 5000 (configurable via `PORT` env var).
+
+Extensions and next steps
+-------------------------
+- Product data: connect videos to real products by adding product fields to `videos.json` and exposing endpoints like `GET /products/:id` and `POST /cart`.
+- Auth & persistence: replace the file-based JSON store with a real DB (SQLite/Postgres) and add user accounts to track likes per user.
+- Improve UX: add mute/unmute toggle, swipe support for touch, keyboard navigation, and thumbnail previews.
+- Analytics: add logging and metrics for plays and engagement.
+- Accessibility: ensure buttons have aria-labels, add keyboard focus handling and focus trap for modals if introduced.
+
+Troubleshooting
+---------------
+- If videos do not autoplay: browsers restrict autoplay for unmuted videos. Slides are muted by default in the current implementation to allow autoplay. If autoplay fails, ensure `muted` is present or allow user interaction to start playback.
+- CORS errors: backend already uses `cors()` for development. If hosting cross-origin, verify proper CORS settings or proxy configuration in Vite.
+- Build not served: ensure `frontend/dist` exists before starting backend in production mode.
+
+Where to look in the codebase
+----------------------------
+- Carousel behavior and arc math: `frontend/src/Carousel.jsx`.
+- API and integration: `frontend/src/api.js` and backend endpoints in `backend/server.js`.
+- Sample data to edit: `backend/data/videos.json`.
+
+Contact / next steps
+--------------------
+If you want, I can:
+- Wire product card to actual product fields in the backend and add a `POST /cart` endpoint.
+- Add UI controls (mute/unmute, per-slide play button, share modal).
+- Prepare Dockerfile(s) for containerized deployment.
+
+End of document.
