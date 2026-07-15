@@ -1,13 +1,31 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 
-export default defineConfig({
-  server: {
-    port: 5173,
-    proxy: {
-      "/videos": "https://socially-approved-carousel12.onrender.com/videos",
-      "/like": "https://socially-approved-carousel12.onrender.com/like",
-      "/share": "https://socially-approved-carousel12.onrender.com/share",
-      "/comment": "https://socially-approved-carousel12.onrender.com/comment",
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const target = env.VITE_API_TARGET || "http://localhost:5000";
+
+  return {
+    server: {
+      host: "0.0.0.0",
+      port: 5173,
+      proxy: {
+        "/videos": {
+          target,
+          changeOrigin: true,
+        },
+        "/like": {
+          target,
+          changeOrigin: true,
+        },
+        "/share": {
+          target,
+          changeOrigin: true,
+        },
+        "/comment": {
+          target,
+          changeOrigin: true,
+        },
+      },
     },
-  },
+  };
 });

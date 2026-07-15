@@ -1,8 +1,9 @@
-const API_BASE = import.meta.env.VITE_API_BASE || "https://socially-approved-carousel12.onrender.com/";
+const API_BASE = (import.meta.env.VITE_API_BASE || (import.meta.env.PROD ? "https://socially-approved-carousel12.onrender.com" : "")).replace(/\/$/, "");
 
 export async function fetchVideos() {
     try {
-        const res = await fetch(`${API_BASE}/videos`);
+        const url = API_BASE ? `${API_BASE}/videos` : "/videos";
+        const res = await fetch(url);
         const data = await res.json();
         if (data && data.success) return data.videos;
     } catch (e) {
