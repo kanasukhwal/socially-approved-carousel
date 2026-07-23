@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_BASE || (import.meta.env.PROD ? "https://socially-approved-carousel12.onrender.com" : "")).replace(/\/$/, "");
+const API_BASE = (import.meta.env.VITE_API_BASE || (import.meta.env.PROD ? "https://socially-approved-carousel-2.onrender.com" : "")).replace(/\/$/, "");
 
 export async function fetchVideos() {
     try {
