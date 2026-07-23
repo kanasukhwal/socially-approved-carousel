@@ -321,8 +321,6 @@ export default function Carousel({ videos = [] }) {
         return "cc-slide is-side is-right";
     }
 
-    const shouldRenderVideo = (idx) => idx === activeIndex;
-
     function isActivePlaying(idx) {
         return idx === activeIndex && isPlaying;
     }
@@ -370,51 +368,56 @@ export default function Carousel({ videos = [] }) {
                                     onClick={() => !isActive && scrollToIndex(idx)}
                                 >
                                     <div className="cc-media">
-                                        {shouldRenderVideo(idx) ? (
+                                        <video
+                                            ref={(el) => bindVideoRef(idx, el)}
+                                            key={`${video.id}-${idx}`}
+                                            className="cc-video"
+                                            poster={video.thumbnail}
+                                            src={videoSrcMap[video.id] || video.url}
+                                            playsInline
+                                            autoPlay={isActive}
+                                            muted={muted}
+                                            loop
+                                            preload={isActive ? "auto" : "metadata"}
+                                            controls={false}
+                                            onClick={() => isActive && togglePlay()}
+                                            onError={() => handleVideoError(video.id)}
+                                            onLoadedMetadata={() => {
+                                                if (!isActive) {
+                                                    const videoEl = videoRefs.current.get(idx);
+                                                    if (videoEl) {
+                                                        videoEl.pause();
+                                                        videoEl.currentTime = 0;
+                                                    }
+                                                }
+                                            }}
+                                            onTimeUpdate={() => {
+                                                if (!isActive) return;
+                                                const v = videoRefs.current.get(activeIndex);
+                                                if (v?.duration) setProgress((v.currentTime / v.duration) * 100);
+                                            }}
+                                            onWaiting={() => isActive && setLoadingIndex(idx)}
+                                            onPlaying={() => {
+                                                if (isActive) {
+                                                    setLoadingIndex(null);
+                                                    setIsPlaying(true);
+                                                }
+                                            }}
+                                            onPause={() => isActive && setIsPlaying(false)}
+                                            onPlay={() => isActive && setIsPlaying(true)}
+                                            onCanPlay={() => isActive && setLoadingIndex(null)}
+                                        />
+
+                                        {isActive ? (
                                             <>
-                                                <video
-                                                    ref={(el) => bindVideoRef(idx, el)}
-                                                    key={`${video.id}-${idx}`}
-                                                    className="cc-video"
-                                                    poster={video.thumbnail}
-                                                    src={videoSrcMap[video.id] || video.url}
-                                                    playsInline
-                                                    autoPlay={isActive}
-                                                    muted={muted}
-                                                    loop
-                                                    preload={isActive ? "auto" : "metadata"}
-                                                    controls={false}
-                                                    onClick={() => isActive && togglePlay()}
-                                                    onError={() => handleVideoError(video.id)}
-                                                    onTimeUpdate={() => {
-                                                        if (!isActive) return;
-                                                        const v = videoRefs.current.get(activeIndex);
-                                                        if (v?.duration) setProgress((v.currentTime / v.duration) * 100);
-                                                    }}
-                                                    onWaiting={() => isActive && setLoadingIndex(idx)}
-                                                    onPlaying={() => {
-                                                        if (isActive) {
-                                                            setLoadingIndex(null);
-                                                            setIsPlaying(true);
-                                                        }
-                                                    }}
-                                                    onPause={() => isActive && setIsPlaying(false)}
-                                                    onPlay={() => isActive && setIsPlaying(true)}
-                                                    onCanPlay={() => isActive && setLoadingIndex(null)}
-                                                />
-                                                {isActive && loadingIndex === idx && (
+                                                {loadingIndex === idx && (
                                                     <div className="spinner"><div className="ring" /></div>
                                                 )}
-                                                {isActive && showIcon && (
+                                                {showIcon && (
                                                     <div className="cc-play-icon-overlay" aria-hidden="true">
                                                         {isPlaying ? "⏸" : "▶"}
                                                     </div>
                                                 )}
-                                                {/* {isActive && (
-                                                    <button className="cc-play-toggle" onClick={(e) => { e.stopPropagation(); togglePlay(); }} aria-label="Play or pause">
-                                                        {isPlaying ? "⏸" : "▶"}
-                                                    </button>
-                                                )} */}
                                                 <div className="cc-progress">
                                                     <div className="cc-progress-fill" style={{ width: `${progress}%` }} />
                                                 </div>
@@ -494,7 +497,6 @@ export default function Carousel({ videos = [] }) {
                                             </>
                                         ) : (
                                             <>
-                                                <img className="cc-poster" src={video.thumbnail} alt={video.title} />
                                                 <div className="cc-side-dim" />
                                                 <div className="cc-side-play">▶</div>
                                             </>
